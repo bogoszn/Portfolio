@@ -75,7 +75,7 @@ const CERTS = [
 ];
 
 function useInView() {
-  const ref = useRef(null);
+  const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
   useEffect(() => {
     const obs = new IntersectionObserver(
@@ -87,10 +87,18 @@ function useInView() {
     if (ref.current) obs.observe(ref.current);
     return () => obs.disconnect();
   }, []);
-  return [ref, visible];
+  return [ref, visible] as const;
 }
 
-function Reveal({ children, delay = 0, style = {} }) {
+function Reveal({
+  children,
+  delay = 0,
+  style = {},
+}: {
+  children: React.ReactNode;
+  delay?: number;
+  style?: React.CSSProperties;
+}) {
   const [ref, visible] = useInView();
   return (
     <div
@@ -110,17 +118,15 @@ function Reveal({ children, delay = 0, style = {} }) {
 export default function Portfolio() {
   const [scrolled, setScrolled] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [hoveredProject, setHoveredProject] = useState(null);
-
+const [hoveredProject, setHoveredProject] = useState<string | null>(null);
   useEffect(() => {
     const fn = () => setScrolled(window.scrollY > 20);
     window.addEventListener("scroll", fn);
     return () => window.removeEventListener("scroll", fn);
   }, []);
 
-  const scrollTo = (id) =>
+  const scrollTo = (id: string) =>
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-
   const copyEmail = () => {
     navigator.clipboard.writeText("alexomeili06@gmail.com");
     setCopied(true);
